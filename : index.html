@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYBZ - Feel Every Beat</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #090912;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 22px;
+  padding-bottom: 110px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  color: #a970ff;
+  letter-spacing: 2px;
+}
+
+.tagline {
+  color: #aaa;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: 29px;
+  margin-bottom: 12px;
+}
+
+.hero {
+  background: linear-gradient(135deg,#32116d,#111b45);
+  padding: 28px;
+  border-radius: 20px;
+  margin: 25px 0;
+}
+
+.hero p {
+  color: #ddd;
+  margin-top: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #292940;
+  background: #171725;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+h2 {
+  margin: 28px 0 15px;
+  font-size: 20px;
+}
+
+.categories {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.categories button {
+  background: #1c1b2d;
+  color: white;
+  border: 1px solid #39334e;
+  padding: 12px 19px;
+  border-radius: 25px;
+  white-space: nowrap;
+}
+
+.song {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #171725;
+  padding: 15px;
+  border-radius: 13px;
+  margin-bottom: 10px;
+}
+
+.song small {
+  color: #999;
+  display: block;
+  margin-top: 5px;
+}
+
+.play {
+  background: #a970ff;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font-size: 17px;
+}
+
+.upload {
+  display: block;
+  margin-top: 15px;
+  padding: 15px;
+  background: #171725;
+  border: 1px dashed #a970ff;
+  border-radius: 12px;
+  color: white;
+  width: 100%;
+}
+
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #191525;
+  border-top: 1px solid #42305e;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  padding: 5px;
+}
+
+#status {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">VYBZ.</div>
+    <div class="tagline">FEEL EVERY BEAT</div>
+  </div>
+  <span>🎧</span>
+</header>
+
+<h1>Music for your soul.</h1>
+<p style="color:#999">Discover your favourite sound.</p>
+
+<div class="hero">
+  <h2 style="margin-top:0">Welcome to VYBZ</h2>
+  <p>Your music. Your mood. Your world.</p>
+</div>
+
+<input id="search" placeholder="🔍 Search your music...">
+
+<h2>Explore Music</h2>
+<div class="categories">
+  <button>Hindi</button>
+  <button>English</button>
+  <button>Punjabi</button>
+  <button>Romantic</button>
+  <button>Sad</button>
+</div>
+
+<h2>My Music</h2>
+<div id="songs">
+  <p style="color:#999">Upload your legally obtained music files below to start listening.</p>
+</div>
+
+<input class="upload" type="file" id="upload" accept="audio/*" multiple>
+
+<p id="status">Your music stays on your device.</p>
+
+<audio id="audio"></audio>
+
+<div class="player">
+  <div>
+    <strong id="now">VYBZ Music</strong>
+    <p style="font-size:11px;color:#aaa">Feel Every Beat</p>
+  </div>
+  <div>
+    <button onclick="previous()">⏮</button>
+    <button onclick="togglePlay()" id="playBtn">▶</button>
+    <button onclick="next()">⏭</button>
+  </div>
+</div>
+
+<script>
+const audio = document.getElementById("audio");
+const songsBox = document.getElementById("songs");
+const search = document.getElementById("search");
+let songs = [];
+let current = 0;
+
+document.getElementById("upload").onchange = function() {
+  [...this.files].forEach(file => {
+    const url = URL.createObjectURL(file);
+    songs.push({
+      name: file.name,
+      url: url
+    });
+  });
+  showSongs();
+};
+
+function showSongs() {
+  songsBox.innerHTML = "";
+
+  songs.forEach((song, index) => {
+    const div = document.createElement("div");
+    div.className = "song";
+
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = song.name;
+    const subtitle = document.createElement("small");
+    subtitle.textContent = "Your music";
+
+    info.append(title, subtitle);
+
+    const button = document.createElement("button");
+    button.className = "play";
+    button.textContent = "▶";
+    button.onclick = () => playSong(index);
+
+    div.append(info, button);
+    songsBox.append(div);
+  });
+}
+
+function playSong(index) {
+  current = index;
+  audio.src = songs[current].url;
+  audio.play();
+  document.getElementById("now").textContent = songs[current].name;
+  document.getElementById("playBtn").textContent = "⏸";
+}
+
+function togglePlay() {
+  if (!songs.length) {
+    alert("Please upload music first!");
+    return;
+  }
+
+  if (audio.paused) {
+    if (!audio.src) playSong(current);
+    else audio.play();
+    document.getElementById("playBtn").textContent = "⏸";
+  } else {
+    audio.pause();
+    document.getElementById("playBtn").textContent = "▶";
+  }
+}
+
+function next() {
+  if (songs.length) playSong((current + 1) % songs.length);
+}
+
+function previous() {
+  if (songs.length) playSong((current - 1 + songs.length) % songs.length);
+}
+
+audio.onended = next;
+
+search.oninput = function() {
+  const value = this.value.toLowerCase();
+  [...songsBox.children].forEach((item, index) => {
+    item.style.display = songs[index].name.toLowerCase().includes(value)
+      ? "flex" : "none";
+  });
+};
+</script>
+
+</body>
+</html>
